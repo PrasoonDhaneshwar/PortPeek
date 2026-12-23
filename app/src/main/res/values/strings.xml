@@ -15,8 +15,11 @@
     <string name="step_wifi">Connect to the same Wi-Fi network as your PC.</string>
     <string name="step_wireless">Turn on Wireless debugging, then come back here.</string>
     <string name="connect_title">Connect your PC</string>
-    <string name="connect">Run this on your PC:\nadb connect %1$s\n\nFirst time? Pair first. In Wireless debugging, tap Pair device with pairing code. On your PC, run adb pair with the IP address and port shown there, then enter the code.</string>
-    <string name="connect_not_found">Couldn\'t find the port. Open Wireless debugging to see it, or refresh to try again.</string>
+    <string name="connect_run">Run this on your PC:</string>
+    <string name="connect_command" translatable="false">adb connect %1$s</string>
+    <string name="connect_pair">First time? Pair first. In Wireless debugging, tap Pair device with pairing code. On your PC, run adb pair with the IP address and port shown there, then enter the code.</string>
+    <string name="connect_not_found">Couldn\'t find the port. Open Wireless debugging to see it, or try again.</string>
+    <string name="retry">Try again</string>
     <string name="open_about">Open About phone</string>
     <string name="open_wifi">Open Wi-Fi settings</string>
     <string name="refresh">Refresh port</string>

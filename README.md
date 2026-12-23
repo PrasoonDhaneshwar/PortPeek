@@ -24,14 +24,14 @@ you how, one step at a time.
    and install it.
 2. Open PortPeek and follow the steps until it shows a port.
 3. Tap **Add widget to home screen**.
-4. On your PC, run `adb connect` with the IP and port shown. The first time, pair the phone and PC
+4. On your PC, run the `adb connect` command shown in the app. The first time, pair the phone and PC
    from the Wireless debugging screen.
 
 ## What each part does
 
 - **Tap the port:** opens the Wireless debugging screen
 - **`<>`:** opens Developer options
-- **Refresh:** looks the port up again
+- **Refresh:** looks the port up again, for example after changing Wi-Fi networks
 - **Power:** turns wireless debugging on or off, after the setup below
 
 If Developer options is off, the widget says **Set up**. Tap it to open the guide.
@@ -59,7 +59,7 @@ debugging. Uninstalling the app removes it.
 
 In short (the reasons are in [docs/DESIGN.md](docs/DESIGN.md)):
 
-- `AdbWifi` finds the port by trying the phone's own high ports and sending each open one an adb
+- `PortScanner` finds the port by trying the phone's own high ports and sending each open one an adb
   hello. Only wireless debugging answers with `STLS`. It doesn't use mDNS (`NsdManager`): on
   Android 12, searching makes the system drop adb's advertisement.
 - `WatchJob` runs when the `adb_wifi_enabled` setting changes, so the widget updates by itself.

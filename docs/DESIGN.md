@@ -1,6 +1,6 @@
 # PortPeek design
 
-Last updated: 2026-12-23, version 1.0.
+Last updated: 2026-12-24, version 1.0.
 
 This document explains what PortPeek does, how it works and why it's built this way. Read it before
 changing the code: several choices look odd until you know what was tried first. For setup and use,
@@ -37,7 +37,7 @@ The widget is 4×1 by default and can be resized.
 |---|---|
 | IP and port | Opens the Wireless debugging screen |
 | `<>` | Opens Developer options, scrolled to the Wireless debugging row |
-| Refresh | Looks for the port again |
+| Refresh | Looks for the port again, showing "Finding…" for a moment |
 | Power | Switches wireless debugging. Without the permission, opens the app, which explains how to grant it |
 
 While Developer options is off, everything except Refresh opens the app, which shows the setup guide.
@@ -65,34 +65,48 @@ The app shows only the next thing to do, with a button that opens the right Sett
 3. Turn on Wireless debugging
 
 After that it shows the `adb connect` command and how to pair. There's no Next button: the step is
-worked out from the phone's settings each time the app is opened or returned to.
+worked out from the phone's settings whenever they change, and each time the app is opened or
+returned to. The app has no Refresh button for the same reason, only "Try again" if no port is found.
 
 ## How it works
 
 ```
- Widget tap ──────────► PortWidget ──┐
- Setting changes ─────► WatchJob ────┼──► PortState.refresh() ──► AdbWifi.findEndpoint()
- App opened ──────────► MainActivity ┘          │
-                                                └──► saves the result, then PortWidget.draw()
+ Widget tap ──────► PortWidget ─────┐                        ┌──► Phone (settings, Wi-Fi address)
+ Setting changes ─► WatchJob ───────┼──► PortRepository ─────┼──► PortScanner (finds the port)
+ App open ────────► MainViewModel ──┘          │             └──► EndpointStore (last known port)
+                                               ▼
+                                           PortState ──► MainScreen and WidgetViews
 
  Port or <> tapped ───► OpenSettingsActivity ──► Android Settings
 ```
 
-| File | Job |
-|---|---|
-| `AdbWifi` | Reads and writes the `adb_wifi_enabled` setting, and finds the port |
-| `PortState` | Runs one search at a time, saves the last result, and chooses the text to show |
-| `Setup` | Works out the next setup step, and the instructions for this brand of phone |
-| `PortWidget` | Draws the widget and handles Refresh and Power |
-| `WatchJob` | Refreshes when wireless debugging or Developer options is switched on or off, even if the app isn't running |
-| `OpenSettingsActivity` | Invisible. Opens the right Settings screen, with a fallback |
-| `MainActivity` | The app's only screen |
+```
+com.prasoon.portpeek
+├── MainActivity            Connects MainScreen to MainViewModel, opens Settings and adds the widget
+├── PortWidget              Receives the widget's events: Refresh, Power and updates
+├── Dependencies            Builds the one PortRepository that everything shares
+├── data                    Knows nothing about the screens or the widget
+│   ├── Phone               Reads and writes the phone's settings, and reports when they change
+│   ├── PortScanner         Finds the port
+│   ├── PortState           Everything the app and widget show, including the setup step and text
+│   └── PortRepository      Holds the current PortState and runs one search at a time
+├── ui
+│   ├── MainScreen          What the app's only screen looks like
+│   ├── MainScreenPreviews  A preview of every state of that screen
+│   ├── MainViewModel       Refreshes while the app is open. Outlives rotation
+│   └── OpenSettingsActivity  Invisible. Opens the right Settings screen, with a fallback
+└── widget
+    ├── WidgetViews         Draws the widget
+    └── WatchJob            Refreshes when a watched setting changes, even if the app isn't running
+```
+
+Tests use the same folders.
 
 ### Finding the port
 
 1. Get the phone's IPv4 address from its `wlan` network interface. If there's none, stop.
 2. Try the last known port. This makes most refreshes almost instant.
-3. Otherwise try every port from 30000 to 65535 on `127.0.0.1`, using 4 threads.
+3. Otherwise try every port from 30000 to 65535 on `127.0.0.1`, 4 at a time.
 4. For each open port, send an adb `CNXN` (hello) packet. Wireless debugging answers `STLS`, a
    request to switch to TLS. No other reply counts.
 5. Repeat until the time limit, because adb takes a moment to start after being switched on.
@@ -102,7 +116,9 @@ The connection closes after the reply. It never authenticates, and nothing leave
 ### Updating by itself
 
 `WatchJob` uses a JobScheduler content trigger on the `adb_wifi_enabled` and
-`development_settings_enabled` settings, so no service has to stay running. The widget also refreshes every 30 minutes, after a restart and after an app update.
+`development_settings_enabled` settings, so no service has to stay running. The widget also
+refreshes every 30 minutes, after a restart and after an app update. While the app is open,
+`MainViewModel` watches the same settings itself.
 
 ### Time limits
 
@@ -125,6 +141,36 @@ Checking local ports doesn't depend on mDNS. It found the right port in 4 out of
 scratch on the same phone. **Don't go back to `NsdManager`** without testing repeated searches, at
 least 10 seconds apart, on Android 12.
 
+### One repository, and no dependency injection library
+
+The app, the widget and `WatchJob` can all search at the same time, so one shared `PortRepository`
+holds the state and lets only one search run. The app is too small for Hilt, use-case classes or
+modules: `Dependencies` builds everything. `Phone`, `PortFinder` and `EndpointStore` are
+interfaces only so that tests can fake them.
+
+### Refresh shows "Finding…" for at least 0.7 seconds
+
+Checking the last known port takes a few milliseconds, so a tap changed nothing visible and people
+thought the button was broken. Only taps wait like this. Automatic refreshes show "Finding…" only if
+the last known port has stopped working.
+
+### JobScheduler, not WorkManager
+
+JobScheduler isn't deprecated, and WorkManager uses it underneath. With widgets, WorkManager can loop:
+it disables one of its components when work ends, which makes Android call the widget's `onUpdate`,
+which starts work again. See [issue 115575872](https://issuetracker.google.com/issues/115575872).
+
+### `MainActivity` and `PortWidget` stay at the top level
+
+Android knows placed widgets and home screen icons by their full class name. **Don't rename or move
+these two classes**, or an update removes them from people's home screens. Other classes can move.
+
+### `WatchJob` replaces jobs from older versions
+
+Android keeps scheduled jobs when the app is updated. A job from 1.0 points to a class that has since
+moved, so it never ran, and the widget stopped updating by itself. `WatchJob.start()` therefore checks
+the class and the watched settings of the scheduled job, not only that there is one.
+
 ### Two job IDs that take turns
 
 A content trigger fires once, so the job has to be scheduled again. Both simple ways fail:
@@ -135,10 +181,15 @@ A content trigger fires once, so the job has to be scheduled again. Both simple 
 
 So each run first schedules the other ID, then searches.
 
-### Plain RemoteViews, with no libraries
+### Compose for the app's screen, plain RemoteViews for the widget
 
-The widget is one row of text and buttons, and the app is one simple screen. Glance and Compose would
-add dependencies and size for little gain. Reconsider this if the interface grows.
+The screen was plain XML until the setup guide gave it seven states, most of them hard to reach on a
+real phone. In Compose, each state has a preview in `MainScreenPreviews.kt`. The cost is size: the release
+APK went from 53 KB to 1.9 MB.
+
+`MainScreen` only draws a `PortState` and never reads from the phone itself, so previews keep working.
+
+The widget is still one row of text and buttons, so Glance would add more size for little gain.
 
 ### `WRITE_SECURE_SETTINGS` is optional
 
@@ -183,14 +234,29 @@ step, the widget's "Set up" state and its taps, and the widget updating by itsel
 options was switched on and off. The Samsung and Xiaomi instructions haven't been checked on those
 phones, and the widget's "No Wi-Fi" text hasn't been seen in use.
 
-There are no automated tests yet. Android 11, the rest of the app on Android 16, and heavily customised versions of Android
-are untested.
+The Compose screen was tested on the same emulator, in light, dark and landscape, and on the POCO F1
+in dark theme. After the move to `PortRepository`, these were tested again on the emulator: the app
+updating while open, Refresh, Power, `WatchJob` three times in a row, and rotation. Refresh was also
+tested on the POCO F1.
+
+Updating from the published 1.0 was tested on the Android 16 emulator: the placed widget stayed, and
+kept updating by itself without the app being opened. Repeat this after moving classes or changing
+`WatchJob`.
+
+Unit tests cover the setup steps, the text shown, the search rules, the view model and the `STLS`
+check, which uses real local sockets. The widget, `WatchJob` and the screens have no automated tests.
+
+Android 11 and heavily customised versions of Android are untested. Refresh was reported not to work
+on a Xiaomi 15 Ultra. The cause is probably the missing feedback described above, but that hasn't been
+checked on one.
 
 ## Known limitations
 
 - Moving to another Wi-Fi network can leave an old IP address on the widget for up to 30 minutes.
   Refresh fixes it.
-- If Android stops the app during a search, the widget can stay on "Finding…" until the next refresh.
+- If Android kills the app during a search, the widget can stay on "Finding…" until the next refresh.
+- On a very slow or busy phone, the 6-second search can end before it reaches the port. Seen on an
+  emulator that was installing updates. Refresh fixes it once the phone is less busy.
 - Only interfaces named `wlan…` count as Wi-Fi.
 - On a new Wi-Fi network, Android may ask for approval before wireless debugging turns on.
 - After an unclean restart, Android may treat the app as never used and hold back `WatchJob`. Seen
@@ -200,8 +266,9 @@ are untested.
 
 None of these are planned.
 
-- Unit tests for the `STLS` check, using a fake local server.
 - Refresh when the Wi-Fi network changes.
+- Not a copy button for the `adb connect` command. It was tried, but the command is needed on the PC,
+  not the phone.
 - A PC-side script, so that connecting is one step too.
 - A dedicated signing key. See [Releases](#releases).
 
@@ -209,8 +276,11 @@ None of these are planned.
 
 - **Versions:** Gradle 9.4.1, Android Gradle Plugin 9.1.0 (which includes Kotlin support, so there's
   no separate Kotlin plugin), minimum SDK 30, target SDK 36.
+- **Compose:** the Compose compiler plugin has to match the Android plugin's Kotlin version (2.2.10).
+  Compose BOM 2026.09.00 and later need compile SDK 37, and so a newer Android Gradle Plugin.
 - **Java:** command-line builds were tested with the Java bundled with Android Studio. Set
   `JAVA_HOME` to its `jbr` folder.
+- **Test:** `./gradlew testDebugUnitTest`
 - **Build and lint:** `./gradlew assembleDebug lintDebug`, or `assembleRelease` for the optimised build
 - **Testing the power button:** use an emulator, or a phone connected by USB. Switching wireless
   debugging off drops a wireless `adb` connection.
