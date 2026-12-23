@@ -1,18 +1,49 @@
 # PortPeek
 
-A home screen widget that shows this phone's current wireless debugging IP and port. Android 11+.
+A home screen widget that shows your Android phone's current wireless debugging IP and port, so you
+don't have to dig through Developer options before every `adb connect`.
+
+![The widget showing an IP address and port](docs/screenshots/widget.png)
+
+Needs Android 11 or later. No root.
+
+## Screenshots
+
+| Wireless debugging off | Dark theme | Small size |
+|---|---|---|
+| ![Widget showing Off](docs/screenshots/off.png) | ![Widget in dark theme](docs/screenshots/dark.png) | ![Narrow widget with only the port and Refresh](docs/screenshots/small.png) |
+
+| The app | On/off button setup | Tap the port | Tap `<>` |
+|---|---|---|---|
+| ![App screen with the port and buttons](docs/screenshots/app.png) | ![App screen showing the setup command](docs/screenshots/setup.png) | ![Wireless debugging in Settings](docs/screenshots/wireless.png) | ![Developer options, scrolled to Wireless debugging](docs/screenshots/developer.png) |
+
+## Install
+
+1. Download the APK from the [latest release](https://github.com/PrasoonDhaneshwar/PortPeek/releases/latest)
+   and install it.
+2. Open PortPeek and tap **Add widget to home screen**.
+3. On your PC, run `adb connect` with the IP and port shown. The first time, pair the phone and PC
+   from the Wireless debugging screen.
+
+## What each part does
 
 - **Tap the port:** opens the Wireless debugging screen
 - **`<>`:** opens Developer options
 - **Refresh:** looks the port up again
-- **Power:** turns wireless debugging on or off, after this one-time setup:
+- **Power:** turns wireless debugging on or off, after the setup below
+
+The port also updates by itself when wireless debugging is switched on or off.
+
+### Set up the power button (optional)
+
+Android only lets an app change this setting if you allow it once from a PC:
 
 ```bash
 adb shell pm grant com.prasoon.portpeek android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Without that permission, the power button opens the app, which shows the command. Uninstalling the
-app removes the permission.
+This permission also covers other protected system settings, but PortPeek only changes wireless
+debugging. Uninstalling the app removes it.
 
 ## Build
 

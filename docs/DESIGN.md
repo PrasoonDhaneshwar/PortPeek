@@ -174,7 +174,7 @@ None of these are planned.
 - Unit tests for the `STLS` check, using a fake local server.
 - Refresh when the Wi-Fi network changes.
 - A PC-side script, so that connecting is one step too.
-- A signed release build. Only a debug build exists today.
+- A dedicated signing key. See [Releases](#releases).
 
 ## Working on it
 
@@ -182,8 +182,18 @@ None of these are planned.
   no separate Kotlin plugin), minimum SDK 30, target SDK 36.
 - **Java:** command-line builds were tested with the Java bundled with Android Studio. Set
   `JAVA_HOME` to its `jbr` folder.
-- **Build and lint:** `./gradlew assembleDebug lintDebug`
+- **Build and lint:** `./gradlew assembleDebug lintDebug`, or `assembleRelease` for the optimised build
 - **Testing the power button:** use an emulator, or a phone connected by USB. Switching wireless
   debugging off drops a wireless `adb` connection.
 - **Checking the port shown:** compare it with the Wireless debugging screen. On the emulator,
   `adb shell ss -tln` also lists it.
+
+## Releases
+
+Release builds are shrunk with R8 and can't be debugged. They're signed with the key described in
+`keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), which is kept out of
+Git. Without that file they use the building PC's Android debug key.
+
+**Version 1.0 was signed with a debug key.** Android only installs an update signed with the same key,
+so moving to a dedicated key means uninstalling once, adding the widget again and granting the
+permission again. The sooner that happens, the fewer people it affects.
