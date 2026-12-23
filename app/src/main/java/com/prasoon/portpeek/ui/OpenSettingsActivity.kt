@@ -1,4 +1,4 @@
-package com.prasoon.portpeek
+package com.prasoon.portpeek.ui
 
 import android.app.Activity
 import android.content.ComponentName
@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.service.quicksettings.TileService
 import android.widget.Toast
+import com.prasoon.portpeek.R
 
 class OpenSettingsActivity : Activity() {
 

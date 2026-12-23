@@ -1,88 +1,54 @@
 package com.prasoon.portpeek
 
-import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
-import android.view.View
-import android.widget.TextView
 import android.widget.Toast
-import kotlin.concurrent.thread
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.prasoon.portpeek.data.unlockInstructions
+import com.prasoon.portpeek.ui.MainScreen
+import com.prasoon.portpeek.ui.MainViewModel
+import com.prasoon.portpeek.ui.OpenSettingsActivity
 
-class MainActivity : Activity() {
+/** Connects [MainScreen] to [MainViewModel], and does what only an Activity can. */
+class MainActivity : ComponentActivity() {
+
+    private val viewModel: MainViewModel by viewModels {
+        viewModelFactory { initializer { MainViewModel(Dependencies.portRepository(this@MainActivity)) } }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.main)
-        findViewById<View>(R.id.add).setOnClickListener { addWidget() }
-        findViewById<View>(R.id.refresh).setOnClickListener { refresh() }
+        enableEdgeToEdge()
+        setContent {
+            val state by viewModel.state.collectAsState()
+            MainScreen(
+                state = state,
+                unlockInstructions = unlockInstructions(Build.MANUFACTURER),
+                onOpen = ::open,
+                onRetry = viewModel::refresh,
+                onAddWidget = ::addWidget,
+            )
+        }
     }
 
+    // Wi-Fi may have changed while the app was in the background
     override fun onResume() {
         super.onResume()
-        val ready = AdbWifi.canToggle(this)
-        findViewById<TextView>(R.id.toggle_status)
-            .setText(if (ready) R.string.toggle_ready else R.string.toggle_setup)
-        findViewById<View>(R.id.command).visibility = if (ready) View.GONE else View.VISIBLE
-        refresh()
+        viewModel.refresh()
     }
 
-    private fun refresh() {
-        show(searching = true)
-        thread {
-            PortState.refresh(applicationContext)
-            runOnUiThread { show(searching = false) }
-        }
-    }
-
-    private fun show(searching: Boolean) {
-        val (small, big) = PortState.text(this, searching)
-        findViewById<TextView>(R.id.small).text = small
-        findViewById<TextView>(R.id.big).text = big
-        showGuide(searching)
-    }
-
-    /** Shows only the next thing to do. Coming back from Settings refreshes it, so it moves on by itself. */
-    private fun showGuide(searching: Boolean) {
-        val step = Setup.next(this)
-        val endpoint = PortState.endpoint(this)
-        val done = step == SetupStep.DONE
-        val title = findViewById<TextView>(R.id.guide_title)
-        val text = findViewById<TextView>(R.id.guide_text)
-        val open = findViewById<TextView>(R.id.open)
-
-        title.text =
-            if (done) getString(R.string.connect_title)
-            else getString(R.string.step_title, step.ordinal + 1, SetupStep.DONE.ordinal)
-        text.text = when (step) {
-            SetupStep.DEVELOPER_OPTIONS -> getString(Setup.unlockInstructions())
-            SetupStep.WIFI -> getString(R.string.step_wifi)
-            SetupStep.WIRELESS_DEBUGGING -> getString(R.string.step_wireless)
-            SetupStep.DONE ->
-                if (endpoint != null) getString(R.string.connect, "${endpoint.ip}:${endpoint.port}")
-                else getString(R.string.connect_not_found)
-        }
-        // Until the first search ends, there's no telling which text applies
-        val guide = if (done && searching && endpoint == null) View.GONE else View.VISIBLE
-        title.visibility = guide
-        text.visibility = guide
-
-        val (label, screen) = when (step) {
-            SetupStep.DEVELOPER_OPTIONS -> R.string.open_about to OpenSettingsActivity.ABOUT
-            SetupStep.WIFI -> R.string.open_wifi to OpenSettingsActivity.WIFI
-            else -> R.string.open_wireless to OpenSettingsActivity.WIRELESS
-        }
-        open.setText(label)
-        open.setOnClickListener {
-            startActivity(Intent(this, OpenSettingsActivity::class.java).setAction(screen))
-        }
-
-        // Neither is any use before Developer options is on
-        val later = if (step == SetupStep.DEVELOPER_OPTIONS) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.refresh).visibility = later
-        findViewById<View>(R.id.toggle_section).visibility = later
-    }
+    private fun open(screen: String) =
+        startActivity(Intent(this, OpenSettingsActivity::class.java).setAction(screen))
 
     private fun addWidget() {
         val manager = getSystemService(AppWidgetManager::class.java)

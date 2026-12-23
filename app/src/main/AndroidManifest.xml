@@ -26,7 +26,7 @@
 
         <!-- Invisible: opens the right Settings screen, with a fallback, then finishes -->
         <activity
-            android:name=".OpenSettingsActivity"
+            android:name=".ui.OpenSettingsActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
@@ -45,7 +45,7 @@
         </receiver>
 
         <service
-            android:name=".WatchJob"
+            android:name=".widget.WatchJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
