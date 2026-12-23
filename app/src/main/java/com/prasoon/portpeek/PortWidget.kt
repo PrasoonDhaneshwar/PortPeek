@@ -69,6 +69,9 @@ class PortWidget : AppWidgetProvider() {
         private fun build(context: Context, searching: Boolean, compact: Boolean): RemoteViews {
             val (small, big) = PortState.text(context, searching)
             val on = AdbWifi.isEnabled(context) == true
+            val app = activity(context, Intent(context, MainActivity::class.java))
+            // Until Developer options is on, no button has anything to act on, so they open the guide
+            val locked = Setup.next(context) == SetupStep.DEVELOPER_OPTIONS
             return RemoteViews(context.packageName, R.layout.widget).apply {
                 setTextViewText(R.id.small, small)
                 setTextViewText(R.id.big, big)
@@ -80,14 +83,17 @@ class PortWidget : AppWidgetProvider() {
                 setViewVisibility(R.id.dev, extras)
                 setViewVisibility(R.id.power, extras)
 
-                setOnClickPendingIntent(R.id.info, open(context, OpenSettingsActivity.WIRELESS))
-                setOnClickPendingIntent(R.id.dev, open(context, OpenSettingsActivity.DEVELOPER))
+                setOnClickPendingIntent(
+                    R.id.info, if (locked) app else open(context, OpenSettingsActivity.WIRELESS)
+                )
+                setOnClickPendingIntent(
+                    R.id.dev, if (locked) app else open(context, OpenSettingsActivity.DEVELOPER)
+                )
                 setOnClickPendingIntent(R.id.refresh, broadcast(context, ACTION_REFRESH))
                 setOnClickPendingIntent(
                     R.id.power,
                     // Without the permission, the app explains how to grant it
-                    if (AdbWifi.canToggle(context)) broadcast(context, ACTION_TOGGLE)
-                    else activity(context, Intent(context, MainActivity::class.java))
+                    if (!locked && AdbWifi.canToggle(context)) broadcast(context, ACTION_TOGGLE) else app
                 )
             }
         }

@@ -12,9 +12,12 @@ class OpenSettingsActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val screens =
-            if (intent.action == DEVELOPER) listOf(developerOptions())
-            else listOf(wirelessDebugging(), developerOptions())
+        val screens = when (intent.action) {
+            ABOUT -> listOf(highlight(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS), "build_number"))
+            WIFI -> listOf(Intent(Settings.ACTION_WIFI_SETTINGS))
+            DEVELOPER -> listOf(developerOptions())
+            else -> listOf(wirelessDebugging(), developerOptions())
+        }
         if (screens.none(::tryOpen)) {
             Toast.makeText(this, R.string.open_failed, Toast.LENGTH_LONG).show()
         }
@@ -33,11 +36,13 @@ class OpenSettingsActivity : Activity() {
             ComponentName(SETTINGS, "$SETTINGS.development.qstile.DevelopmentTiles\$WirelessDebugging")
         )
 
-    /** The extras scroll to the Wireless debugging row. They're undocumented, so may be ignored. */
-    private fun developerOptions(): Intent {
+    private fun developerOptions() =
+        highlight(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), "toggle_adb_wireless")
+
+    /** Scrolls to a row. The extras are undocumented, so may be ignored. */
+    private fun highlight(intent: Intent, row: String): Intent {
         val key = ":settings:fragment_args_key"
-        val row = "toggle_adb_wireless"
-        return Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+        return intent
             .putExtra(key, row)
             .putExtra(":settings:show_fragment_args", Bundle().apply { putString(key, row) })
     }
@@ -45,6 +50,8 @@ class OpenSettingsActivity : Activity() {
     companion object {
         const val WIRELESS = "com.prasoon.portpeek.OPEN_WIRELESS"
         const val DEVELOPER = "com.prasoon.portpeek.OPEN_DEVELOPER"
+        const val ABOUT = "com.prasoon.portpeek.OPEN_ABOUT"
+        const val WIFI = "com.prasoon.portpeek.OPEN_WIFI"
         private const val SETTINGS = "com.android.settings"
     }
 }

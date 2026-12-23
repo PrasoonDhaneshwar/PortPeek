@@ -5,7 +5,8 @@ don't have to dig through Developer options before every `adb connect`.
 
 ![The widget showing an IP address and port](docs/screenshots/widget.png)
 
-Needs Android 11 or later. No root.
+Needs Android 11 or later. No root. If your phone has never had debugging switched on, the app shows
+you how, one step at a time.
 
 ## Screenshots
 
@@ -13,16 +14,17 @@ Needs Android 11 or later. No root.
 |---|---|---|
 | ![Widget showing Off](docs/screenshots/off.png) | ![Widget in dark theme](docs/screenshots/dark.png) | ![Narrow widget with only the port and Refresh](docs/screenshots/small.png) |
 
-| The app | On/off button setup | Tap the port | Tap `<>` |
-|---|---|---|---|
-| ![App screen with the port and buttons](docs/screenshots/app.png) | ![App screen showing the setup command](docs/screenshots/setup.png) | ![Wireless debugging in Settings](docs/screenshots/wireless.png) | ![Developer options, scrolled to Wireless debugging](docs/screenshots/developer.png) |
+| Setup guide | The app | On/off button setup | Tap the port | Tap `<>` |
+|---|---|---|---|---|
+| ![App screen showing setup step 1](docs/screenshots/guide.png) | ![App screen with the port and buttons](docs/screenshots/app.png) | ![App screen showing the setup command](docs/screenshots/setup.png) | ![Wireless debugging in Settings](docs/screenshots/wireless.png) | ![Developer options, scrolled to Wireless debugging](docs/screenshots/developer.png) |
 
 ## Install
 
 1. Download the APK from the [latest release](https://github.com/PrasoonDhaneshwar/PortPeek/releases/latest)
    and install it.
-2. Open PortPeek and tap **Add widget to home screen**.
-3. On your PC, run `adb connect` with the IP and port shown. The first time, pair the phone and PC
+2. Open PortPeek and follow the steps until it shows a port.
+3. Tap **Add widget to home screen**.
+4. On your PC, run `adb connect` with the IP and port shown. The first time, pair the phone and PC
    from the Wireless debugging screen.
 
 ## What each part does
@@ -31,6 +33,8 @@ Needs Android 11 or later. No root.
 - **`<>`:** opens Developer options
 - **Refresh:** looks the port up again
 - **Power:** turns wireless debugging on or off, after the setup below
+
+If Developer options is off, the widget says **Set up**. Tap it to open the guide.
 
 The port also updates by itself when wireless debugging is switched on or off.
 

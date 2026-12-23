@@ -20,10 +20,11 @@ PortPeek puts the current port on the home screen, one tap away from those Setti
 - Open the Wireless debugging screen or Developer options in one tap.
 - Stay correct by itself when wireless debugging is switched on or off.
 - Optionally switch wireless debugging on and off.
+- Guide people whose phone has never had debugging switched on.
 
 ### Not goals
 
-- Pairing. The Wireless debugging screen, one tap away, already does it.
+- Pairing. The Wireless debugging screen, one tap away, already does it. The app only explains how.
 - Connecting the PC. The app shows the address; you still run `adb connect`.
 - Android TV. Many TVs use a fixed port (5555) and a different setting.
 - Root, or Android 10 and older, which have no built-in wireless debugging.
@@ -39,17 +40,32 @@ The widget is 4×1 by default and can be resized.
 | Refresh | Looks for the port again |
 | Power | Switches wireless debugging. Without the permission, opens the app, which explains how to grant it |
 
+While Developer options is off, everything except Refresh opens the app, which shows the setup guide.
+
 On Android 12 and later, a widget narrower than 230dp shows only the address and Refresh.
 
 | State | Small line | Big line |
 |---|---|---|
+| Developer options off | Wireless debugging | Set up |
 | Off | Wireless debugging | Off |
 | Searching | Wireless debugging | Finding… |
 | Found | IP address | Port |
+| On, but no Wi-Fi | Wireless debugging | No Wi-Fi |
 | On, but not found | Wireless debugging | Tap to view |
 
-The app has one screen. It shows the same state, adds the widget to the home screen, and shows the
-`adb` command for the power button.
+The app has one screen. It shows the same state, the next setup step, a button to add the widget to
+the home screen, and the `adb` command for the power button.
+
+### Setup guide
+
+The app shows only the next thing to do, with a button that opens the right Settings screen:
+
+1. Turn on Developer options
+2. Connect to Wi-Fi
+3. Turn on Wireless debugging
+
+After that it shows the `adb connect` command and how to pair. There's no Next button: the step is
+worked out from the phone's settings each time the app is opened or returned to.
 
 ## How it works
 
@@ -66,8 +82,9 @@ The app has one screen. It shows the same state, adds the widget to the home scr
 |---|---|
 | `AdbWifi` | Reads and writes the `adb_wifi_enabled` setting, and finds the port |
 | `PortState` | Runs one search at a time, saves the last result, and chooses the text to show |
+| `Setup` | Works out the next setup step, and the instructions for this brand of phone |
 | `PortWidget` | Draws the widget and handles Refresh and Power |
-| `WatchJob` | Refreshes when the setting changes, even if the app isn't running |
+| `WatchJob` | Refreshes when wireless debugging or Developer options is switched on or off, even if the app isn't running |
 | `OpenSettingsActivity` | Invisible. Opens the right Settings screen, with a fallback |
 | `MainActivity` | The app's only screen |
 
@@ -84,8 +101,8 @@ The connection closes after the reply. It never authenticates, and nothing leave
 
 ### Updating by itself
 
-`WatchJob` uses a JobScheduler content trigger on the `adb_wifi_enabled` setting, so no service has
-to stay running. The widget also refreshes every 30 minutes, after a restart and after an app update.
+`WatchJob` uses a JobScheduler content trigger on the `adb_wifi_enabled` and
+`development_settings_enabled` settings, so no service has to stay running. The widget also refreshes every 30 minutes, after a restart and after an app update.
 
 ### Time limits
 
@@ -132,10 +149,17 @@ granted over `adb`. Everything else works without it.
 
 - **Wireless debugging:** sends the same intent as long-pressing its Quick Settings tile, then falls
   back to Developer options.
-- **Developer options:** uses a public intent, plus undocumented extras that scroll to the row.
+- **Developer options and About phone:** use public intents, plus undocumented extras that scroll to
+  the Wireless debugging or Build number row.
 
 Neither the tile's class name nor the extras are public API, so a manufacturer or a future Android
-version could break them. If the extras are ignored, Developer options still opens at the top.
+version could break them. If the extras are ignored, the screen still opens at the top.
+
+### The guide can't switch Developer options on
+
+Apps can't do that without `WRITE_SECURE_SETTINGS`, which itself needs `adb`. So the guide opens About
+phone and explains what to tap. The row's name and place vary by brand, so Samsung and Xiaomi have
+their own text. The Xiaomi text also mentions Build number, for phones running a custom ROM.
 
 ### Target SDK 36
 
@@ -154,7 +178,12 @@ to `127.0.0.1`, so it may not be affected, but check that before raising the tar
 | Updates when changed outside the app | Not tested | Yes |
 | Updates after a restart | Not tested | Yes |
 
-There are no automated tests yet. Android 11, Android 16 and heavily customised versions of Android
+The setup guide was tested on an Android 16 emulator that had never had Developer options on: each
+step, the widget's "Set up" state and its taps, and the widget updating by itself when Developer
+options was switched on and off. The Samsung and Xiaomi instructions haven't been checked on those
+phones, and the widget's "No Wi-Fi" text hasn't been seen in use.
+
+There are no automated tests yet. Android 11, the rest of the app on Android 16, and heavily customised versions of Android
 are untested.
 
 ## Known limitations

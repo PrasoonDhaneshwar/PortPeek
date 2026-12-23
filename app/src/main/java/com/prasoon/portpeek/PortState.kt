@@ -44,10 +44,13 @@ object PortState {
     fun text(context: Context, searching: Boolean): Pair<String, String> {
         val endpoint = endpoint(context)
         val title = context.getString(R.string.title)
+        val step = Setup.next(context)
         return when {
+            step == SetupStep.DEVELOPER_OPTIONS -> title to context.getString(R.string.set_up)
             AdbWifi.isEnabled(context) == false -> title to context.getString(R.string.off)
             searching -> title to context.getString(R.string.searching)
             endpoint != null -> endpoint.ip to endpoint.port.toString()
+            step == SetupStep.WIFI -> title to context.getString(R.string.no_wifi)
             else -> title to context.getString(R.string.not_found)
         }
     }
