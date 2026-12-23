@@ -27,11 +27,27 @@
             android:textIsSelectable="true"
             android:textSize="40sp" />
 
-        <Button
-            android:id="@+id/add"
+        <TextView
+            android:id="@+id/guide_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/add_widget" />
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/guide_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:textIsSelectable="true"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/open"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/open_wireless" />
 
         <Button
             android:id="@+id/refresh"
@@ -40,35 +56,42 @@
             android:text="@string/refresh" />
 
         <Button
-            android:id="@+id/open"
+            android:id="@+id/add"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/open_wireless" />
+            android:text="@string/add_widget" />
 
-        <TextView
+        <LinearLayout
+            android:id="@+id/toggle_section"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:text="@string/toggle_title"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="18sp" />
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/toggle_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="14sp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/toggle_title"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="18sp" />
 
-        <TextView
-            android:id="@+id/command"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/grant_command"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textIsSelectable="true"
-            android:textSize="14sp"
-            android:typeface="monospace" />
+            <TextView
+                android:id="@+id/toggle_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/command"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/grant_command"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textIsSelectable="true"
+                android:textSize="14sp"
+                android:typeface="monospace" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

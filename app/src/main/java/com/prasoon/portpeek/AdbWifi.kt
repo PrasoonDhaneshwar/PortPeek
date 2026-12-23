@@ -93,7 +93,8 @@ object AdbWifi {
         false // Closed, or something else
     }
 
-    private fun wifiIp(): String? = NetworkInterface.getNetworkInterfaces().toList()
+    /** Null when not connected to Wi-Fi. */
+    fun wifiIp(): String? = NetworkInterface.getNetworkInterfaces().toList()
         .filter { it.isUp && it.name.startsWith("wlan") }
         .flatMap { it.inetAddresses.toList() }
         .firstOrNull { it is Inet4Address }
