@@ -331,6 +331,11 @@ Release builds are shrunk with R8 and can't be debugged. They're signed with the
 `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), which is kept out of
 Git. Without that file they use the building PC's Android debug key.
 
-**Version 1.0 was signed with a debug key.** Android only installs an update signed with the same key,
-so moving to a dedicated key means uninstalling once, adding the widget again and granting the
-permission again. The sooner that happens, the fewer people it affects.
+**Versions 1.0 and 1.1 are signed with a debug key**, the one on the main development PC. Keeping it for
+1.1 was deliberate: Android only installs an update signed with the same key, so moving to a dedicated
+one means uninstalling once, adding the widget again and granting the permission again. The sooner that
+happens, the fewer people it affects.
+
+Until then, back up `~/.android/debug.keystore`. Without it, nobody can update. A release built on
+another PC uses that PC's debug key, so compare it with the last release using
+`apksigner verify --print-certs`.
