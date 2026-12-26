@@ -93,8 +93,9 @@ private fun Connect(state: PortState, onOpen: (String) -> Unit, onRetry: () -> U
         Section(stringResource(R.string.connect_title)) {
             Body(R.string.connect_run)
             Command(stringResource(R.string.connect_command, state.endpoint.toString()))
-            Body(R.string.connect_pair)
         }
+        Spacer(Modifier.height(24.dp))
+        PairingHelp(state.endpoint.ip)
         Spacer(Modifier.height(16.dp))
     } else if (!state.searching) { // Until the search ends, there's no telling whether this applies
         Section(stringResource(R.string.connect_title)) { Body(R.string.connect_not_found) }
@@ -102,6 +103,16 @@ private fun Connect(state: PortState, onOpen: (String) -> Unit, onRetry: () -> U
         Button(onRetry, Modifier.fillMaxWidth()) { Text(stringResource(R.string.retry)) }
     }
     SecondaryButton(R.string.open_wireless) { onOpen(OpenSettingsActivity.WIRELESS) }
+}
+
+/** Always shown with a port: the phone can't tell whether the PC is paired, or that connecting failed. */
+@Composable
+private fun PairingHelp(ip: String) = Section(stringResource(R.string.pair_title)) {
+    Body(R.string.pair_why)
+    Body(R.string.pair_open)
+    Body(R.string.pair_run)
+    Command(stringResource(R.string.pair_command, ip))
+    Body(R.string.pair_reconnect)
 }
 
 @Composable

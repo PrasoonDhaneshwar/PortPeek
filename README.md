@@ -24,8 +24,36 @@ you how, one step at a time.
    and install it.
 2. Open PortPeek and follow the steps until it shows a port.
 3. Tap **Add widget to home screen**.
-4. On your PC, run the `adb connect` command shown in the app. The first time, pair the phone and PC
-   from the Wireless debugging screen.
+4. On your PC, run the `adb connect` command shown in the app. The first time,
+   [pair the phone and PC](#if-it-says-failed-to-connect).
+
+### If it says "failed to connect"
+
+Your PC may not be paired with the phone, or the phone may have forgotten it. To pair:
+
+1. On the phone, open Wireless debugging and tap **Pair device with pairing code**. Keep that dialog
+   open.
+2. On your PC, run `adb pair IP:PORT CODE` with the address and code from the dialog. This port isn't
+   the one PortPeek shows.
+3. Run `adb connect` again, with the port PortPeek shows.
+
+### Connect with a script (Windows)
+
+[scripts/connect.ps1](scripts/connect.ps1) finds the phone and connects. If they aren't paired, it
+asks for the pairing code first. If it finds several phones, it asks which to connect, or connects them
+all. Run it from this folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\connect.ps1
+```
+
+To run it with a double-click, make a desktop shortcut to this, with the full path to the script:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "C:\path\to\PortPeek\scripts\connect.ps1" -KeepOpen
+```
+
+It needs a recent `adb`. If it can't find your phone, it asks for the address PortPeek shows.
 
 ## What each part does
 
@@ -64,3 +92,4 @@ In short (the reasons are in [docs/DESIGN.md](docs/DESIGN.md)):
   Android 12, searching makes the system drop adb's advertisement.
 - `WatchJob` runs when the `adb_wifi_enabled` setting changes, so the widget updates by itself.
 - `OpenSettingsActivity` opens Settings the way the Quick Settings tile does.
+- `scripts/connect.ps1` finds the phone with `adb mdns services`, on the PC.

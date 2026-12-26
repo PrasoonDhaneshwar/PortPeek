@@ -9,6 +9,11 @@
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- To check which Wireless debugging tile this phone's Settings has -->
+    <queries>
+        <package android:name="com.android.settings" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
