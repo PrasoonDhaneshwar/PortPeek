@@ -3,6 +3,7 @@ package com.prasoon.portpeek.ui
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
 import android.service.quicksettings.TileService
@@ -32,10 +33,19 @@ class OpenSettingsActivity : Activity() {
     /** What the system sends when you long-press the Wireless debugging Quick Settings tile. */
     private fun wirelessDebugging() = Intent(TileService.ACTION_QS_TILE_PREFERENCES)
         .setPackage(SETTINGS)
-        .putExtra(
-            Intent.EXTRA_COMPONENT_NAME,
-            ComponentName(SETTINGS, "$SETTINGS.development.qstile.DevelopmentTiles\$WirelessDebugging")
-        )
+        .putExtra(Intent.EXTRA_COMPONENT_NAME, wirelessDebuggingTile())
+
+    /**
+     * HyperOS has its own tile. Given the standard name, it opens Developer options without an error,
+     * so the fallback never runs. Tiles are often disabled until someone adds them, but still work here.
+     */
+    private fun wirelessDebuggingTile(): ComponentName {
+        val xiaomi = ComponentName(SETTINGS, "$TILES.AdbWirelessDebuggingDevelopmentTile")
+        val exists = runCatching {
+            packageManager.getServiceInfo(xiaomi, PackageManager.MATCH_DISABLED_COMPONENTS)
+        }.isSuccess
+        return if (exists) xiaomi else ComponentName(SETTINGS, "$TILES.DevelopmentTiles\$WirelessDebugging")
+    }
 
     private fun developerOptions() =
         highlight(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), "toggle_adb_wireless")
@@ -54,5 +64,6 @@ class OpenSettingsActivity : Activity() {
         const val ABOUT = "com.prasoon.portpeek.OPEN_ABOUT"
         const val WIFI = "com.prasoon.portpeek.OPEN_WIFI"
         private const val SETTINGS = "com.android.settings"
+        private const val TILES = "$SETTINGS.development.qstile"
     }
 }

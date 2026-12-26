@@ -1,6 +1,6 @@
 # PortPeek design
 
-Last updated: 2026-12-24, version 1.0.
+Last updated: 2026-12-25, version 1.0.
 
 This document explains what PortPeek does, how it works and why it's built this way. Read it before
 changing the code: several choices look odd until you know what was tried first. For setup and use,
@@ -24,8 +24,10 @@ PortPeek puts the current port on the home screen, one tap away from those Setti
 
 ### Not goals
 
-- Pairing. The Wireless debugging screen, one tap away, already does it. The app only explains how.
-- Connecting the PC. The app shows the address; you still run `adb connect`.
+- Pairing in the app. The Wireless debugging screen, one tap away, already does it. The app only
+  explains how.
+- Connecting the PC from the app. It shows the address; you run `adb connect` or the
+  [PC script](#a-pc-script-for-pairing-and-connecting).
 - Android TV. Many TVs use a fixed port (5555) and a different setting.
 - Root, or Android 10 and older, which have no built-in wireless debugging.
 
@@ -64,9 +66,10 @@ The app shows only the next thing to do, with a button that opens the right Sett
 2. Connect to Wi-Fi
 3. Turn on Wireless debugging
 
-After that it shows the `adb connect` command and how to pair. There's no Next button: the step is
-worked out from the phone's settings whenever they change, and each time the app is opened or
-returned to. The app has no Refresh button for the same reason, only "Try again" if no port is found.
+After that it shows the `adb connect` command, and how to pair under "Failed to connect"?. There's
+no Next button: the step is worked out from the phone's settings whenever they change, and each time
+the app is opened or returned to. The app has no Refresh button for the same reason, only "Try
+again" if no port is found.
 
 ## How it works
 
@@ -196,10 +199,38 @@ The widget is still one row of text and buttons, so Glance would add more size f
 Only the power button needs it. Android never offers this permission in a prompt, so it has to be
 granted over `adb`. Everything else works without it.
 
+### Pairing help is always shown, and named after the error
+
+The app can't tell whether a PC is paired, or that `adb connect` failed on it. So the pairing steps show
+whenever there's a port, under the words `adb` prints. They were once a paragraph starting "First
+time?", which is easy to miss when a phone has forgotten a PC that was paired before.
+
+### No pairing service like Shizuku's
+
+Shizuku asks for the pairing code in a notification, but it pairs **itself** with the phone. The PC has
+its own key, so it would still be refused. The one gain would be granting `WRITE_SECURE_SETTINGS`
+without a PC. That isn't worth adding adb's pairing protocol, a background service and a key with full
+`adb` access.
+
+### A PC script for pairing and connecting
+
+`scripts/connect.ps1` does what Shizuku's notification does, but for the PC.
+
+- It uses mDNS, unlike the app. The problem described above came from searching **on the phone**. If the
+  phone isn't advertising, the script asks for the address PortPeek shows.
+- It looks phones up with a second, temporary adb server. An old server that's already running can't
+  do it (seen with adb 30.0.5), and restarting it would drop its connections. The final `adb connect`
+  uses the normal server, so the phone stays connected.
+- It looks up the pairing port after the code is typed, because each new dialog has a new port.
+
 ### Opening Settings
 
 - **Wireless debugging:** sends the same intent as long-pressing its Quick Settings tile, then falls
-  back to Developer options.
+  back to Developer options. HyperOS has its own tile, `AdbWirelessDebuggingDevelopmentTile`. Given the
+  standard name, it opens Developer options without an error, so the app checks which tile exists.
+- **The pairing row can't be highlighted or opened directly.** On a Xiaomi 15 Ultra, Settings dropped
+  the row extra on the way to the Wireless debugging screen. The code is a dialog in that screen, with
+  no intent found that opens it.
 - **Developer options and About phone:** use public intents, plus undocumented extras that scroll to
   the Wireless debugging or Build number row.
 
@@ -243,12 +274,19 @@ Updating from the published 1.0 was tested on the Android 16 emulator: the place
 kept updating by itself without the app being opened. Repeat this after moving classes or changing
 `WatchJob`.
 
+Opening Wireless debugging was tested on a Xiaomi 15 Ultra (Android 17, HyperOS 4), from the app and by
+tapping the port on the widget. The app's button was tested again on the Android 16 emulator, which has
+the standard tile.
+
+`scripts/connect.ps1` was tested on the same Xiaomi for finding and connecting. Its pairing steps were
+tested only with a fake `adb`.
+
 Unit tests cover the setup steps, the text shown, the search rules, the view model and the `STLS`
 check, which uses real local sockets. The widget, `WatchJob` and the screens have no automated tests.
 
-Android 11 and heavily customised versions of Android are untested. Refresh was reported not to work
-on a Xiaomi 15 Ultra. The cause is probably the missing feedback described above, but that hasn't been
-checked on one.
+Android 11 is untested, and so are heavily customised versions of Android other than HyperOS.
+Refresh was reported not to work on a Xiaomi 15 Ultra. The cause is probably the missing feedback
+described above, but that hasn't been checked on one.
 
 ## Known limitations
 
@@ -269,7 +307,7 @@ None of these are planned.
 - Refresh when the Wi-Fi network changes.
 - Not a copy button for the `adb connect` command. It was tried, but the command is needed on the PC,
   not the phone.
-- A PC-side script, so that connecting is one step too.
+- A PC script for macOS and Linux. `scripts/connect.ps1` is written for Windows.
 - A dedicated signing key. See [Releases](#releases).
 
 ## Working on it

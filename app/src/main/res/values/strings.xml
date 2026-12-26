@@ -17,7 +17,12 @@
     <string name="connect_title">Connect your PC</string>
     <string name="connect_run">Run this on your PC:</string>
     <string name="connect_command" translatable="false">adb connect %1$s</string>
-    <string name="connect_pair">First time? Pair first. In Wireless debugging, tap Pair device with pairing code. On your PC, run adb pair with the IP address and port shown there, then enter the code.</string>
+    <string name="pair_title">\"Failed to connect\"?</string>
+    <string name="pair_why">Your PC may not be paired with this phone, or the phone may have forgotten it. To pair:</string>
+    <string name="pair_open">1. In Wireless debugging, tap Pair device with pairing code. Keep that dialog open.</string>
+    <string name="pair_run">2. On your PC, run this with the port and code from the dialog. The port isn\'t the one shown above.</string>
+    <string name="pair_command" translatable="false">adb pair %1$s:PORT CODE</string>
+    <string name="pair_reconnect">3. Run adb connect again.</string>
     <string name="connect_not_found">Couldn\'t find the port. Open Wireless debugging to see it, or try again.</string>
     <string name="retry">Try again</string>
     <string name="open_about">Open About phone</string>
