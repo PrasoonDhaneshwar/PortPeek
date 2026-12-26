@@ -1,6 +1,6 @@
 # PortPeek design
 
-Last updated: 2026-12-25, version 1.0.
+Last updated: 2026-12-26, version 1.1.
 
 This document explains what PortPeek does, how it works and why it's built this way. Read it before
 changing the code: several choices look odd until you know what was tried first. For setup and use,
