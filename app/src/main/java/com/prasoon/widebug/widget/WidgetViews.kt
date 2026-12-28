@@ -1,4 +1,4 @@
-package com.prasoon.portpeek.widget
+package com.prasoon.widebug.widget
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -9,12 +9,12 @@ import android.os.Build
 import android.util.SizeF
 import android.widget.RemoteViews
 import androidx.annotation.LayoutRes
-import com.prasoon.portpeek.MainActivity
-import com.prasoon.portpeek.PortWidget
-import com.prasoon.portpeek.R
-import com.prasoon.portpeek.data.PortState
-import com.prasoon.portpeek.data.SetupStep
-import com.prasoon.portpeek.ui.OpenSettingsActivity
+import com.prasoon.widebug.MainActivity
+import com.prasoon.widebug.PortWidget
+import com.prasoon.widebug.R
+import com.prasoon.widebug.data.PortState
+import com.prasoon.widebug.data.SetupStep
+import com.prasoon.widebug.ui.OpenSettingsActivity
 
 /** Draws the widget. */
 object WidgetViews {

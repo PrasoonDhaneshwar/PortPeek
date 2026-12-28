@@ -1,8 +1,8 @@
-# PortPeek design
+# WiDebug design
 
 Last updated: 2026-12-28, after version 1.2.
 
-This document explains what PortPeek does, how it works and why it's built this way. Read it before
+This document explains what WiDebug does, how it works and why it's built this way. Read it before
 changing the code: several choices look odd until you know what was tried first. For setup and use,
 see the [README](../README.md).
 
@@ -12,7 +12,16 @@ Connecting to a phone with `adb connect` over Wi-Fi needs the phone's IP address
 picks a new random port each time wireless debugging is switched on, and shows it only deep inside
 Settings: Developer options, then Wireless debugging.
 
-PortPeek puts the current port on the home screen, one tap away from the Wireless debugging screen.
+WiDebug puts the current port on the home screen, one tap away from the Wireless debugging screen.
+
+### The name
+
+WiDebug is short for wireless debugging, and matches the widget's Wi-Fi and bug button. Versions 1.0 to
+1.2 were called PortPeek, a name many tools for managing localhost ports also use.
+
+The app ID changed too, from `com.prasoon.portpeek` to `com.prasoon.widebug`. Android treats that as a
+different app, so WiDebug installs next to PortPeek instead of updating it. People coming from 1.2 or
+earlier have to uninstall PortPeek and add the widget again.
 
 ### Goals
 
@@ -98,7 +107,7 @@ again" if no port is found.
 ```
 
 ```
-com.prasoon.portpeek
+com.prasoon.widebug
 ├── MainActivity            Connects MainScreen to MainViewModel, opens Settings and adds the widget
 ├── PortWidget              Receives the widget's events: Refresh and updates
 ├── Dependencies            Builds the one PortRepository that everything shares
@@ -234,7 +243,7 @@ its own key, so it would still be refused.
 `scripts/connect.ps1` does what Shizuku's notification does, but for the PC.
 
 - It uses mDNS, unlike the app. The problem described above came from searching **on the phone**. If the
-  phone isn't advertising, the script asks for the address PortPeek shows.
+  phone isn't advertising, the script asks for the address WiDebug shows.
 - It looks phones up with a second, temporary adb server. An old server that's already running can't
   do it (seen with adb 30.0.5), and restarting it would drop its connections. The final `adb connect`
   uses the normal server, so the phone stays connected.
@@ -281,7 +290,7 @@ their own text. The Xiaomi text also mentions Build number, for phones running a
 
 ### Target SDK 36
 
-Android 17 (API 37) adds a local network permission for apps that target it. PortPeek only connects
+Android 17 (API 37) adds a local network permission for apps that target it. WiDebug only connects
 to `127.0.0.1`, so it may not be affected, but check that before raising the target.
 
 ## What has been tested
@@ -370,7 +379,7 @@ Git. Without that file they use the building PC's Android debug key.
 **Versions 1.0 to 1.2 are signed with a debug key**, the one on the main development PC. Keeping it for
 1.1 was deliberate: Android only installs an update signed with the same key, so moving to a dedicated
 one means uninstalling once and adding the widget again. The sooner that happens, the fewer people it
-affects.
+affects. The first WiDebug release is the best time: its new app ID means everyone reinstalls anyway.
 
 Until then, back up `~/.android/debug.keystore`. Without it, nobody can update. A release built on
 another PC uses that PC's debug key, so compare it with the last release using

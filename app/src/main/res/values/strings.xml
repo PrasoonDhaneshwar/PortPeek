@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">PortPeek</string>
+    <string name="app_name">WiDebug</string>
     <string name="widget_label">Wireless debugging port</string>
     <string name="widget_description">Shows the current wireless debugging port and opens its settings.</string>
     <string name="title">Wireless debugging</string>

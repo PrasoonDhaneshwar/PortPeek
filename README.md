@@ -1,4 +1,4 @@
-# PortPeek
+# WiDebug
 
 A home screen widget that shows your Android phone's current wireless debugging IP and port, so you
 don't have to dig through Developer options before every `adb connect`.
@@ -24,12 +24,15 @@ Make it taller and the port gets bigger:
 
 ## Install
 
-1. Download the APK from the [latest release](https://github.com/PrasoonDhaneshwar/PortPeek/releases/latest)
+1. Download the APK from the [latest release](https://github.com/PrasoonDhaneshwar/WiDebug/releases/latest)
    and install it.
-2. Open PortPeek and follow the steps until it shows a port.
+2. Open WiDebug and follow the steps until it shows a port.
 3. Tap **Add widget to home screen**.
 4. On your PC, run the `adb connect` command shown in the app. The first time,
    [pair the phone and PC](#if-it-says-failed-to-connect).
+
+WiDebug used to be called PortPeek. It installs as a separate app, so if you have PortPeek, uninstall
+it and add the new widget.
 
 ### If it says "failed to connect"
 
@@ -38,8 +41,8 @@ Your PC may not be paired with the phone, or the phone may have forgotten it. To
 1. On the phone, open Wireless debugging and tap **Pair device with pairing code**. Keep that dialog
    open.
 2. On your PC, run `adb pair IP:PORT CODE` with the address and code from the dialog. This port isn't
-   the one PortPeek shows.
-3. Run `adb connect` again, with the port PortPeek shows.
+   the one WiDebug shows.
+3. Run `adb connect` again, with the port WiDebug shows.
 
 ### Connect with a script (Windows)
 
@@ -54,10 +57,10 @@ powershell -ExecutionPolicy Bypass -File scripts\connect.ps1
 To run it with a double-click, make a desktop shortcut to this, with the full path to the script:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "C:\path\to\PortPeek\scripts\connect.ps1" -KeepOpen
+powershell -ExecutionPolicy Bypass -File "C:\path\to\WiDebug\scripts\connect.ps1" -KeepOpen
 ```
 
-It needs a recent `adb`. If it can't find your phone, it asks for the address PortPeek shows.
+It needs a recent `adb`. If it can't find your phone, it asks for the address WiDebug shows.
 
 ## What each part does
 

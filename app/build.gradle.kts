@@ -11,11 +11,11 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "com.prasoon.portpeek"
+    namespace = "com.prasoon.widebug"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.prasoon.portpeek"
+        applicationId = "com.prasoon.widebug"
         minSdk = 30 // Wireless debugging arrived in Android 11
         targetSdk = 36
         versionCode = 3

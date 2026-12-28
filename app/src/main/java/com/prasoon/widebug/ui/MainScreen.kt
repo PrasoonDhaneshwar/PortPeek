@@ -1,4 +1,4 @@
-package com.prasoon.portpeek.ui
+package com.prasoon.widebug.ui
 
 import android.os.Build
 import androidx.annotation.StringRes
@@ -29,9 +29,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.prasoon.portpeek.R
-import com.prasoon.portpeek.data.PortState
-import com.prasoon.portpeek.data.SetupStep
+import com.prasoon.widebug.R
+import com.prasoon.widebug.data.PortState
+import com.prasoon.widebug.data.SetupStep
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,7 +41,7 @@ fun MainScreen(
     onOpen: (screen: String) -> Unit,
     onRetry: () -> Unit,
     onAddWidget: () -> Unit,
-) = PortPeekTheme {
+) = WiDebugTheme {
     val context = LocalContext.current
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }) { insets ->
         Column(
@@ -134,7 +134,7 @@ private fun SecondaryButton(@StringRes label: Int, onClick: () -> Unit) =
 
 /** Wallpaper colours where Android has them, like the widget. */
 @Composable
-private fun PortPeekTheme(content: @Composable () -> Unit) {
+private fun WiDebugTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val context = LocalContext.current
     val colors = when {

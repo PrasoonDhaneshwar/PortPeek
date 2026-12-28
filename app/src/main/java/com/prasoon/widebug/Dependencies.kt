@@ -1,12 +1,12 @@
-package com.prasoon.portpeek
+package com.prasoon.widebug
 
 import android.annotation.SuppressLint
 import android.content.Context
-import com.prasoon.portpeek.data.AndroidPhone
-import com.prasoon.portpeek.data.PortRepository
-import com.prasoon.portpeek.data.PortScanner
-import com.prasoon.portpeek.data.SavedEndpoint
-import com.prasoon.portpeek.widget.WidgetViews
+import com.prasoon.widebug.data.AndroidPhone
+import com.prasoon.widebug.data.PortRepository
+import com.prasoon.widebug.data.PortScanner
+import com.prasoon.widebug.data.SavedEndpoint
+import com.prasoon.widebug.widget.WidgetViews
 
 /** Builds the one [PortRepository] that the whole app shares, and connects it to the widget. */
 object Dependencies {

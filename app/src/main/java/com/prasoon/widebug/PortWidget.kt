@@ -1,12 +1,12 @@
-package com.prasoon.portpeek
+package com.prasoon.widebug
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
-import com.prasoon.portpeek.data.PortRepository
-import com.prasoon.portpeek.widget.WatchJob
-import com.prasoon.portpeek.widget.WidgetViews
+import com.prasoon.widebug.data.PortRepository
+import com.prasoon.widebug.widget.WatchJob
+import com.prasoon.widebug.widget.WidgetViews
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,7 +50,7 @@ class PortWidget : AppWidgetProvider() {
     }
 
     companion object {
-        const val ACTION_REFRESH = "com.prasoon.portpeek.REFRESH"
+        const val ACTION_REFRESH = "com.prasoon.widebug.REFRESH"
 
         /** Not tied to a receiver, because each one only lives for a single broadcast. */
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

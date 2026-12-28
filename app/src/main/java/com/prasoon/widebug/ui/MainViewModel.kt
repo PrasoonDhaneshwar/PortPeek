@@ -1,9 +1,9 @@
-package com.prasoon.portpeek.ui
+package com.prasoon.widebug.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.prasoon.portpeek.data.PortRepository
-import com.prasoon.portpeek.data.PortState
+import com.prasoon.widebug.data.PortRepository
+import com.prasoon.widebug.data.PortState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

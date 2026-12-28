@@ -1,10 +1,10 @@
-package com.prasoon.portpeek.ui
+package com.prasoon.widebug.ui
 
-import com.prasoon.portpeek.R
-import com.prasoon.portpeek.data.FakeFinder
-import com.prasoon.portpeek.data.FakePhone
-import com.prasoon.portpeek.data.FakeStore
-import com.prasoon.portpeek.data.PortRepository
+import com.prasoon.widebug.R
+import com.prasoon.widebug.data.FakeFinder
+import com.prasoon.widebug.data.FakePhone
+import com.prasoon.widebug.data.FakeStore
+import com.prasoon.widebug.data.PortRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher

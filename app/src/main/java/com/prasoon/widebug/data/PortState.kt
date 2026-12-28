@@ -1,8 +1,8 @@
-package com.prasoon.portpeek.data
+package com.prasoon.widebug.data
 
 import android.content.Context
 import androidx.annotation.StringRes
-import com.prasoon.portpeek.R
+import com.prasoon.widebug.R
 
 data class Endpoint(val ip: String, val port: Int) {
     override fun toString() = "$ip:$port"
