@@ -1,6 +1,6 @@
-package com.prasoon.portpeek.data
+package com.prasoon.widebug.data
 
-import com.prasoon.portpeek.R
+import com.prasoon.widebug.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

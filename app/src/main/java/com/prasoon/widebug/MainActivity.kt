@@ -1,4 +1,4 @@
-package com.prasoon.portpeek
+package com.prasoon.widebug
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -14,10 +14,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.prasoon.portpeek.data.unlockInstructions
-import com.prasoon.portpeek.ui.MainScreen
-import com.prasoon.portpeek.ui.MainViewModel
-import com.prasoon.portpeek.ui.OpenSettingsActivity
+import com.prasoon.widebug.data.unlockInstructions
+import com.prasoon.widebug.ui.MainScreen
+import com.prasoon.widebug.ui.MainViewModel
+import com.prasoon.widebug.ui.OpenSettingsActivity
 
 /** Connects [MainScreen] to [MainViewModel], and does what only an Activity can. */
 class MainActivity : ComponentActivity() {

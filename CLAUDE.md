@@ -1,4 +1,4 @@
-# PortPeek
+# WiDebug
 
 Android home screen widget that shows the phone's current wireless debugging IP and port.
 

@@ -1,4 +1,4 @@
-package com.prasoon.portpeek.data
+package com.prasoon.widebug.data
 
 import android.content.Context
 import android.database.ContentObserver
@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import java.net.Inet4Address
 import java.net.NetworkInterface
 
-/** What PortPeek needs to know about the phone. An interface so that tests can fake it. */
+/** What WiDebug needs to know about the phone. An interface so that tests can fake it. */
 interface Phone {
     /** Null when this Android build doesn't let apps read the setting. */
     val wirelessDebugging: Boolean?
@@ -55,7 +55,7 @@ class AndroidPhone(private val context: Context) : Phone {
     private fun read(setting: String): Boolean? = try {
         Settings.Global.getInt(context.contentResolver, setting, 0) == 1
     } catch (e: SecurityException) {
-        Log.w("PortPeek", "Can't read $setting", e)
+        Log.w("WiDebug", "Can't read $setting", e)
         null
     }
 

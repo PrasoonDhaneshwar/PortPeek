@@ -7,7 +7,7 @@ Finds the phone on the network, so there's no port to type. If the phone doesn't
 for the 6-digit pairing code. Finding phones needs a recent adb (SDK Platform-Tools).
 
 .PARAMETER Address
-The IP address and port shown by PortPeek, such as 192.168.1.20:39341. Only needed if the phone isn't found.
+The IP address and port shown by WiDebug, such as 192.168.1.20:39341. Only needed if the phone isn't found.
 
 .PARAMETER Adb
 The adb.exe to use. By default, the newest one on the PATH or in the Android SDK.
@@ -108,7 +108,7 @@ function Select-Phone($Phones) {
         return $Phones[0].Address
     }
     $devices = @(Invoke-Adb devices -l)
-    Write-Host "`nFound $($Phones.Count) phones. The IP address is the one PortPeek shows on each phone."
+    Write-Host "`nFound $($Phones.Count) phones. The IP address is the one WiDebug shows on each phone."
     for ($i = 0; $i -lt $Phones.Count; $i++) {
         $phone = $Phones[$i]
         # adb may have connected by itself, and then lists the phone by name instead of address
@@ -129,7 +129,7 @@ function Select-Phone($Phones) {
 # A phone can have wireless debugging on without announcing it, so nothing found doesn't mean it's off
 function Read-Address {
     Write-Host "`nNo phone announced itself. Check that wireless debugging is on, and that the phone is on this Wi-Fi."
-    Write-Host "If it is, type the address and port PortPeek shows, such as 192.168.1.20:39341."
+    Write-Host "If it is, type the address and port WiDebug shows, such as 192.168.1.20:39341."
     while ($true) {
         $typed = "$(Read-Host 'Address, or press Enter to stop')".Trim()
         if (-not $typed) { return }

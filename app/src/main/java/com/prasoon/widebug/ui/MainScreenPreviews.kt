@@ -1,11 +1,11 @@
-package com.prasoon.portpeek.ui
+package com.prasoon.widebug.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.prasoon.portpeek.R
-import com.prasoon.portpeek.data.Endpoint
-import com.prasoon.portpeek.data.PortState
-import com.prasoon.portpeek.data.SetupStep
+import com.prasoon.widebug.R
+import com.prasoon.widebug.data.Endpoint
+import com.prasoon.widebug.data.PortState
+import com.prasoon.widebug.data.SetupStep
 
 /** One preview for each state the screen can be in. Open this file in Split or Design view. */
 @Composable

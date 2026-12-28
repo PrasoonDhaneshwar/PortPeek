@@ -1,4 +1,4 @@
-package com.prasoon.portpeek.ui
+package com.prasoon.widebug.ui
 
 import android.app.Activity
 import android.content.ComponentName
@@ -8,7 +8,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.service.quicksettings.TileService
 import android.widget.Toast
-import com.prasoon.portpeek.R
+import com.prasoon.widebug.R
 
 class OpenSettingsActivity : Activity() {
 
@@ -64,9 +64,9 @@ class OpenSettingsActivity : Activity() {
     }
 
     companion object {
-        const val WIRELESS = "com.prasoon.portpeek.OPEN_WIRELESS"
-        const val ABOUT = "com.prasoon.portpeek.OPEN_ABOUT"
-        const val WIFI = "com.prasoon.portpeek.OPEN_WIFI"
+        const val WIRELESS = "com.prasoon.widebug.OPEN_WIRELESS"
+        const val ABOUT = "com.prasoon.widebug.OPEN_ABOUT"
+        const val WIFI = "com.prasoon.widebug.OPEN_WIFI"
         private const val SETTINGS = "com.android.settings"
         private const val TILES = "$SETTINGS.development.qstile"
     }

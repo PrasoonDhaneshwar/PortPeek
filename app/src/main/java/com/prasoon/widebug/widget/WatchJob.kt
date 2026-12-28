@@ -1,4 +1,4 @@
-package com.prasoon.portpeek.widget
+package com.prasoon.widebug.widget
 
 import android.annotation.SuppressLint
 import android.app.job.JobInfo
@@ -7,8 +7,8 @@ import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
-import com.prasoon.portpeek.Dependencies
-import com.prasoon.portpeek.data.AndroidPhone
+import com.prasoon.widebug.Dependencies
+import com.prasoon.widebug.data.AndroidPhone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
