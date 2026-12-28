@@ -1,6 +1,6 @@
 # PortPeek design
 
-Last updated: 2026-12-28, after version 1.1.
+Last updated: 2026-12-28, after version 1.2.
 
 This document explains what PortPeek does, how it works and why it's built this way. Read it before
 changing the code: several choices look odd until you know what was tried first. For setup and use,
@@ -367,7 +367,7 @@ Release builds are shrunk with R8 and can't be debugged. They're signed with the
 `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), which is kept out of
 Git. Without that file they use the building PC's Android debug key.
 
-**Versions 1.0 and 1.1 are signed with a debug key**, the one on the main development PC. Keeping it for
+**Versions 1.0 to 1.2 are signed with a debug key**, the one on the main development PC. Keeping it for
 1.1 was deliberate: Android only installs an update signed with the same key, so moving to a dedicated
 one means uninstalling once and adding the widget again. The sooner that happens, the fewer people it
 affects.
