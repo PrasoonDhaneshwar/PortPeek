@@ -18,7 +18,6 @@ data class PortState(
     val wirelessDebugging: Boolean?,
     val endpoint: Endpoint? = null,
     val searching: Boolean = false,
-    val canToggle: Boolean = false,
 ) {
     /** The text to show in place of a port, or null if there's a port to show. */
     @get:StringRes
@@ -47,7 +46,7 @@ data class PortState(
                 on == false -> SetupStep.WIRELESS_DEBUGGING
                 else -> SetupStep.DONE
             }
-            return PortState(step, on, endpoint, searching, phone.canToggle)
+            return PortState(step, on, endpoint, searching)
         }
     }
 }

@@ -17,7 +17,6 @@ class OpenSettingsActivity : Activity() {
         val screens = when (intent.action) {
             ABOUT -> listOf(highlight(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS), "build_number"))
             WIFI -> listOf(Intent(Settings.ACTION_WIFI_SETTINGS))
-            DEVELOPER -> listOf(developerOptions())
             else -> listOf(wirelessDebugging(), developerOptions())
         }
         if (screens.none(::tryOpen)) {
@@ -30,10 +29,16 @@ class OpenSettingsActivity : Activity() {
         startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
     }.isSuccess
 
-    /** What the system sends when you long-press the Wireless debugging Quick Settings tile. */
+    /**
+     * What the system sends when you long-press the Wireless debugging Quick Settings tile.
+     *
+     * Settings opens Developer options first, which opens Wireless debugging on top. Without NO_HISTORY,
+     * going back returns to Developer options, and on Android 16 that opens Wireless debugging again.
+     */
     private fun wirelessDebugging() = Intent(TileService.ACTION_QS_TILE_PREFERENCES)
         .setPackage(SETTINGS)
         .putExtra(Intent.EXTRA_COMPONENT_NAME, wirelessDebuggingTile())
+        .addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
 
     /**
      * HyperOS has its own tile. Given the standard name, it opens Developer options without an error,
@@ -60,7 +65,6 @@ class OpenSettingsActivity : Activity() {
 
     companion object {
         const val WIRELESS = "com.prasoon.portpeek.OPEN_WIRELESS"
-        const val DEVELOPER = "com.prasoon.portpeek.OPEN_DEVELOPER"
         const val ABOUT = "com.prasoon.portpeek.OPEN_ABOUT"
         const val WIFI = "com.prasoon.portpeek.OPEN_WIFI"
         private const val SETTINGS = "com.android.settings"

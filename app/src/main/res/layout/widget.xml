@@ -44,12 +44,12 @@
     </LinearLayout>
 
     <ImageButton
-        android:id="@+id/dev"
+        android:id="@+id/wireless"
         android:layout_width="44dp"
         android:layout_height="48dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/open_dev"
-        android:src="@drawable/ic_dev"
+        android:contentDescription="@string/open_wireless"
+        android:src="@drawable/ic_wireless"
         android:tint="@color/widget_text_dim"
         tools:ignore="UseAppTint" />
 
@@ -60,16 +60,6 @@
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/refresh"
         android:src="@drawable/ic_refresh"
-        android:tint="@color/widget_text_dim"
-        tools:ignore="UseAppTint" />
-
-    <ImageButton
-        android:id="@+id/power"
-        android:layout_width="44dp"
-        android:layout_height="48dp"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/toggle"
-        android:src="@drawable/ic_power"
         android:tint="@color/widget_text_dim"
         tools:ignore="UseAppTint" />
 

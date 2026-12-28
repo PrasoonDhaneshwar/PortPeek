@@ -1,8 +1,6 @@
 package com.prasoon.portpeek.data
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.net.Uri
 import android.provider.Settings
@@ -21,12 +19,9 @@ interface Phone {
 
     /** Null when not connected to Wi-Fi. */
     val wifiIp: String?
-    val canToggle: Boolean
 
     /** Emits whenever wireless debugging or Developer options is switched on or off. */
     val changes: Flow<Unit>
-
-    fun setWirelessDebugging(on: Boolean)
 }
 
 class AndroidPhone(private val context: Context) : Phone {
@@ -45,10 +40,6 @@ class AndroidPhone(private val context: Context) : Phone {
             .firstOrNull { it is Inet4Address }
             ?.hostAddress
 
-    override val canToggle: Boolean
-        get() = context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) ==
-            PackageManager.PERMISSION_GRANTED
-
     override val changes: Flow<Unit> = callbackFlow {
         val observer = object : ContentObserver(null) {
             override fun onChange(selfChange: Boolean) {
@@ -59,10 +50,6 @@ class AndroidPhone(private val context: Context) : Phone {
             context.contentResolver.registerContentObserver(it, false, observer)
         }
         awaitClose { context.contentResolver.unregisterContentObserver(observer) }
-    }
-
-    override fun setWirelessDebugging(on: Boolean) {
-        Settings.Global.putInt(context.contentResolver, ADB_WIFI, if (on) 1 else 0)
     }
 
     private fun read(setting: String): Boolean? = try {

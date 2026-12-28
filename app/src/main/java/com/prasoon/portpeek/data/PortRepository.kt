@@ -39,10 +39,6 @@ class PortRepository(
     /** Looks at the phone's settings again, without searching for the port. */
     fun update() = publish(_state.value.searching)
 
-    fun toggle() {
-        if (phone.canToggle) phone.setWirelessDebugging(phone.wirelessDebugging != true)
-    }
-
     /**
      * Finds the port, waiting for any search that's already running.
      *

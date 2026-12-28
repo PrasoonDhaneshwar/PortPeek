@@ -59,12 +59,6 @@ fun MainScreen(
             if (state.step == SetupStep.DONE) Connect(state, onOpen, onRetry)
             else Step(state.step, unlockInstructions, onOpen)
             SecondaryButton(R.string.add_widget, onAddWidget)
-
-            // The on/off button is no use before Developer options is on
-            if (state.step != SetupStep.DEVELOPER_OPTIONS) {
-                Spacer(Modifier.height(32.dp))
-                PowerButtonSetup(state.canToggle)
-            }
         }
     }
 }
@@ -113,12 +107,6 @@ private fun PairingHelp(ip: String) = Section(stringResource(R.string.pair_title
     Body(R.string.pair_run)
     Command(stringResource(R.string.pair_command, ip))
     Body(R.string.pair_reconnect)
-}
-
-@Composable
-private fun PowerButtonSetup(ready: Boolean) = Section(stringResource(R.string.toggle_title)) {
-    Body(if (ready) R.string.toggle_ready else R.string.toggle_setup)
-    if (!ready) Command(stringResource(R.string.grant_command))
 }
 
 @Composable

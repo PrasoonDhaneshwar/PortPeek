@@ -23,10 +23,6 @@ class PortWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             ACTION_REFRESH -> inBackground(context) { refreshIfIdle(showForMs = 700) }
-            ACTION_TOGGLE -> inBackground(context) {
-                toggle()
-                refreshIfIdle()
-            }
             else -> super.onReceive(context, intent)
         }
     }
@@ -55,7 +51,6 @@ class PortWidget : AppWidgetProvider() {
 
     companion object {
         const val ACTION_REFRESH = "com.prasoon.portpeek.REFRESH"
-        const val ACTION_TOGGLE = "com.prasoon.portpeek.TOGGLE"
 
         /** Not tied to a receiver, because each one only lives for a single broadcast. */
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

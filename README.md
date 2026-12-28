@@ -10,13 +10,17 @@ you how, one step at a time.
 
 ## Screenshots
 
-| Wireless debugging off | Dark theme | Small size |
+| Wireless debugging off | Dark theme | Smallest size |
 |---|---|---|
-| ![Widget showing Off](docs/screenshots/off.png) | ![Widget in dark theme](docs/screenshots/dark.png) | ![Narrow widget with only the port and Refresh](docs/screenshots/small.png) |
+| ![Widget showing Off](docs/screenshots/off.png) | ![Widget in dark theme](docs/screenshots/dark.png) | ![Smallest widget, with the port, Wireless debugging and Refresh](docs/screenshots/small.png) |
 
-| Setup guide | The app | On/off button setup | Tap the port | Tap `<>` |
-|---|---|---|---|---|
-| ![App screen showing setup step 1](docs/screenshots/guide.png) | ![App screen with the port and buttons](docs/screenshots/app.png) | ![App screen showing the setup command](docs/screenshots/setup.png) | ![Wireless debugging in Settings](docs/screenshots/wireless.png) | ![Developer options, scrolled to Wireless debugging](docs/screenshots/developer.png) |
+Make it taller and the port gets bigger:
+
+![Tall widget with a large port and the buttons below it](docs/screenshots/large.png)
+
+| Setup guide | Tap the port | Tap the Wi-Fi and bug button |
+|---|---|---|
+| ![App screen showing setup step 1](docs/screenshots/guide.png) | ![App screen with the port and buttons](docs/screenshots/app.png) | ![Wireless debugging in Settings](docs/screenshots/wireless.png) |
 
 ## Install
 
@@ -57,25 +61,17 @@ It needs a recent `adb`. If it can't find your phone, it asks for the address Po
 
 ## What each part does
 
-- **Tap the port:** opens the Wireless debugging screen
-- **`<>`:** opens Developer options
+- **Tap the port:** opens the app, which has the `adb` commands to run
+- **Wi-Fi and bug button:** opens the Wireless debugging screen
 - **Refresh:** looks the port up again, for example after changing Wi-Fi networks
-- **Power:** turns wireless debugging on or off, after the setup below
 
 If Developer options is off, the widget says **Set up**. Tap it to open the guide.
 
 The port also updates by itself when wireless debugging is switched on or off.
 
-### Set up the power button (optional)
-
-Android only lets an app change this setting if you allow it once from a PC:
-
-```bash
-adb shell pm grant com.prasoon.portpeek android.permission.WRITE_SECURE_SETTINGS
-```
-
-This permission also covers other protected system settings, but PortPeek only changes wireless
-debugging. Uninstalling the app removes it.
+To switch wireless debugging on or off without opening Settings, add Android's own tile to Quick
+Settings: in Developer options, open **Quick settings developer tiles** and turn on **Wireless
+debugging**.
 
 ## Build
 

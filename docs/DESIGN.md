@@ -1,6 +1,6 @@
 # PortPeek design
 
-Last updated: 2026-12-26, version 1.1.
+Last updated: 2026-12-28, after version 1.1.
 
 This document explains what PortPeek does, how it works and why it's built this way. Read it before
 changing the code: several choices look odd until you know what was tried first. For setup and use,
@@ -12,18 +12,18 @@ Connecting to a phone with `adb connect` over Wi-Fi needs the phone's IP address
 picks a new random port each time wireless debugging is switched on, and shows it only deep inside
 Settings: Developer options, then Wireless debugging.
 
-PortPeek puts the current port on the home screen, one tap away from those Settings screens.
+PortPeek puts the current port on the home screen, one tap away from the Wireless debugging screen.
 
 ### Goals
 
 - Show the current IP address and port without opening Settings.
-- Open the Wireless debugging screen or Developer options in one tap.
+- Open the Wireless debugging screen in one tap.
 - Stay correct by itself when wireless debugging is switched on or off.
-- Optionally switch wireless debugging on and off.
 - Guide people whose phone has never had debugging switched on.
 
 ### Not goals
 
+- Switching wireless debugging on and off. See [No power button](#no-power-button).
 - Pairing in the app. The Wireless debugging screen, one tap away, already does it. The app only
   explains how.
 - Connecting the PC from the app. It shows the address; you run `adb connect` or the
@@ -33,18 +33,32 @@ PortPeek puts the current port on the home screen, one tap away from those Setti
 
 ## What the user sees
 
-The widget is 4×1 by default and can be resized.
+The widget is 3×1 by default. It can be resized down to about 2 cells wide, and made wider or taller.
 
 | Part | Action |
 |---|---|
-| IP and port | Opens the Wireless debugging screen |
-| `<>` | Opens Developer options, scrolled to the Wireless debugging row |
+| IP and port | Opens the app, which has the `adb` commands |
+| Wireless debugging (Wi-Fi with a bug) | Opens the Wireless debugging screen |
 | Refresh | Looks for the port again, showing "Finding…" for a moment |
-| Power | Switches wireless debugging. Without the permission, opens the app, which explains how to grant it |
 
-While Developer options is off, everything except Refresh opens the app, which shows the setup guide.
+While Developer options is off, the Wireless debugging button also opens the app, which shows the setup
+guide.
 
-On Android 12 and later, a widget narrower than 230dp shows only the address and Refresh.
+Every size shows the address, the port and both buttons. Under 190dp wide, on Android 12 and later, the
+widget uses `widget_narrow.xml`: the address gets the top line to itself, and the buttons sit beside the
+port. Beside both lines, two buttons would cut off the address, and stacked, they don't fit a widget
+as short as the Xiaomi's (57dp). The big text shrinks to fit, because "Tap to view" is wider than a port.
+The cost is smaller buttons, 30dp wide. Android 11 always gets the wide layout, so a narrow widget there
+can still cut off the address.
+
+From 120dp tall, also on Android 12 and later, it uses `widget_large.xml`: the text grows to fill the
+space, up to 80sp for the port, with the buttons below. Before that, a tall widget was mostly empty.
+Limiting the height instead doesn't work everywhere. The Pixel launcher respects `maxResizeHeight` and
+`resizeMode`, but HyperOS ignores both. Where width-only resizing is respected, a widget that is already
+tall also can't be made shorter again.
+
+If you add sizes, give each its own `RemoteViews`. Android stores the size on the object, so one shared
+by two sizes only keeps the last.
 
 | State | Small line | Big line |
 |---|---|---|
@@ -55,8 +69,8 @@ On Android 12 and later, a widget narrower than 230dp shows only the address and
 | On, but no Wi-Fi | Wireless debugging | No Wi-Fi |
 | On, but not found | Wireless debugging | Tap to view |
 
-The app has one screen. It shows the same state, the next setup step, a button to add the widget to
-the home screen, and the `adb` command for the power button.
+The app has one screen. It shows the same state, the next setup step and a button to add the widget to
+the home screen.
 
 ### Setup guide
 
@@ -80,16 +94,16 @@ again" if no port is found.
                                                ▼
                                            PortState ──► MainScreen and WidgetViews
 
- Port or <> tapped ───► OpenSettingsActivity ──► Android Settings
+ Wi-Fi button tap ────► OpenSettingsActivity ──► Android Settings
 ```
 
 ```
 com.prasoon.portpeek
 ├── MainActivity            Connects MainScreen to MainViewModel, opens Settings and adds the widget
-├── PortWidget              Receives the widget's events: Refresh, Power and updates
+├── PortWidget              Receives the widget's events: Refresh and updates
 ├── Dependencies            Builds the one PortRepository that everything shares
 ├── data                    Knows nothing about the screens or the widget
-│   ├── Phone               Reads and writes the phone's settings, and reports when they change
+│   ├── Phone               Reads the phone's settings, and reports when they change
 │   ├── PortScanner         Finds the port
 │   ├── PortState           Everything the app and widget show, including the setup step and text
 │   └── PortRepository      Holds the current PortState and runs one search at a time
@@ -194,10 +208,12 @@ APK went from 53 KB to 1.9 MB.
 
 The widget is still one row of text and buttons, so Glance would add more size for little gain.
 
-### `WRITE_SECURE_SETTINGS` is optional
+### No power button
 
-Only the power button needs it. Android never offers this permission in a prompt, so it has to be
-granted over `adb`. Everything else works without it.
+Up to 1.1, the widget had a button that switched wireless debugging on and off. It needed
+`WRITE_SECURE_SETTINGS`, which Android never offers in a prompt, so it had to be granted over `adb` from
+a PC. Without it, the button only opened the app, which was confusing. Android already has a Wireless
+debugging tile for Quick Settings that needs no permission.
 
 ### Pairing help is always shown, and named after the error
 
@@ -205,12 +221,13 @@ The app can't tell whether a PC is paired, or that `adb connect` failed on it. S
 whenever there's a port, under the words `adb` prints. They were once a paragraph starting "First
 time?", which is easy to miss when a phone has forgotten a PC that was paired before.
 
+A drawn picture of the pairing row was tried and removed. Its English titles wouldn't match Settings on a
+phone set to another language, and the app should support many languages.
+
 ### No pairing service like Shizuku's
 
 Shizuku asks for the pairing code in a notification, but it pairs **itself** with the phone. The PC has
-its own key, so it would still be refused. The one gain would be granting `WRITE_SECURE_SETTINGS`
-without a PC. That isn't worth adding adb's pairing protocol, a background service and a key with full
-`adb` access.
+its own key, so it would still be refused.
 
 ### A PC script for pairing and connecting
 
@@ -223,19 +240,38 @@ without a PC. That isn't worth adding adb's pairing protocol, a background servi
   uses the normal server, so the phone stays connected.
 - It looks up the pairing port after the code is typed, because each new dialog has a new port.
 
+### The widget's button opens Wireless debugging, not Developer options
+
+It used to be `<>`, and opened Developer options. Nothing showed what it did, and on this widget it was
+taken for wireless debugging.
+
+Tapping the port used to open Wireless debugging too. It now opens the app, because nothing else on the
+widget did once setup was finished. Only the text is tappable, not the whole background: HyperOS then
+treats the widget as one button, and screen readers can't reach the two inside it.
+
 ### Opening Settings
 
 - **Wireless debugging:** sends the same intent as long-pressing its Quick Settings tile, then falls
   back to Developer options. HyperOS has its own tile, `AdbWirelessDebuggingDevelopmentTile`. Given the
   standard name, it opens Developer options without an error, so the app checks which tile exists.
-- **The pairing row can't be highlighted or opened directly.** On a Xiaomi 15 Ultra, Settings dropped
-  the row extra on the way to the Wireless debugging screen. The code is a dialog in that screen, with
-  no intent found that opens it.
+- **The pairing row can't be highlighted or opened directly.** Sending the row's key
+  (`adb_pair_method_code_pref`) from the app opened the right screen but highlighted nothing on an
+  Android 16 emulator, a Xiaomi 15 Ultra or a POCO F1. The emulator's screen received the key and
+  ignored it; the Xiaomi's Settings dropped it on the way. The code is a dialog in that screen, with no
+  intent found that opens it.
 - **Developer options and About phone:** use public intents, plus undocumented extras that scroll to
   the Wireless debugging or Build number row.
 
 Neither the tile's class name nor the extras are public API, so a manufacturer or a future Android
 version could break them. If the extras are ignored, the screen still opens at the top.
+
+### One Back leaves
+
+- **The app:** `MainActivity` is `singleTop`. Before that, opening it from the widget put a second copy
+  over one already in the background, so it took two Backs to leave.
+- **Wireless debugging:** Settings opens it on top of Developer options. On Android 12 that took two
+  Backs. On Android 16, Developer options opened Wireless debugging again every time, so Back never
+  left. `FLAG_ACTIVITY_NO_HISTORY` makes Settings drop Developer options.
 
 ### The guide can't switch Developer options on
 
@@ -254,9 +290,9 @@ to `127.0.0.1`, so it may not be affected, but check that before raising the tar
 |---|---|---|
 | Finds the right port | Yes, 2–3 seconds | Yes |
 | Opens Wireless debugging | Yes, from the app | Yes |
-| Opens Developer options at the row | Not tested | Yes |
-| Widget at both sizes | Not tested | Yes |
-| Power button | Not tested | Yes, port shown in 5–16 seconds |
+| Opens Developer options at the row (now only the fallback) | Not tested | Yes |
+| Widget at 2, 3 and 4 cells | 2 and 3 cells | Yes, on Android 16 |
+| Tall widget | 3×2 | 2×2 and 4×2, on Android 16 |
 | Updates when changed outside the app | Not tested | Yes |
 | Updates after a restart | Not tested | Yes |
 
@@ -267,16 +303,16 @@ phones, and the widget's "No Wi-Fi" text hasn't been seen in use.
 
 The Compose screen was tested on the same emulator, in light, dark and landscape, and on the POCO F1
 in dark theme. After the move to `PortRepository`, these were tested again on the emulator: the app
-updating while open, Refresh, Power, `WatchJob` three times in a row, and rotation. Refresh was also
+updating while open, Refresh, `WatchJob` three times in a row, and rotation. Refresh was also
 tested on the POCO F1.
 
 Updating from the published 1.0 was tested on the Android 16 emulator: the placed widget stayed, and
 kept updating by itself without the app being opened. Repeat this after moving classes or changing
 `WatchJob`.
 
-Opening Wireless debugging was tested on a Xiaomi 15 Ultra (Android 17, HyperOS 4), from the app and by
-tapping the port on the widget. The app's button was tested again on the Android 16 emulator, which has
-the standard tile.
+Opening Wireless debugging was tested on a Xiaomi 15 Ultra (Android 17, HyperOS 4), from the app and
+by tapping the port on the widget, which did that then. The app's button was tested again on the
+Android 16 emulator, which has the standard tile.
 
 `scripts/connect.ps1` was tested on the same Xiaomi for finding and connecting. Its pairing steps were
 tested only with a fake `adb`.
@@ -320,8 +356,8 @@ None of these are planned.
   `JAVA_HOME` to its `jbr` folder.
 - **Test:** `./gradlew testDebugUnitTest`
 - **Build and lint:** `./gradlew assembleDebug lintDebug`, or `assembleRelease` for the optimised build
-- **Testing the power button:** use an emulator, or a phone connected by USB. Switching wireless
-  debugging off drops a wireless `adb` connection.
+- **Testing with wireless debugging off:** use an emulator, or a phone connected by USB. Switching it
+  off drops a wireless `adb` connection.
 - **Checking the port shown:** compare it with the Wireless debugging screen. On the emulator,
   `adb shell ss -tln` also lists it.
 
@@ -333,8 +369,8 @@ Git. Without that file they use the building PC's Android debug key.
 
 **Versions 1.0 and 1.1 are signed with a debug key**, the one on the main development PC. Keeping it for
 1.1 was deliberate: Android only installs an update signed with the same key, so moving to a dedicated
-one means uninstalling once, adding the widget again and granting the permission again. The sooner that
-happens, the fewer people it affects.
+one means uninstalling once and adding the widget again. The sooner that happens, the fewer people it
+affects.
 
 Until then, back up `~/.android/debug.keystore`. Without it, nobody can update. A release built on
 another PC uses that PC's debug key, so compare it with the last release using

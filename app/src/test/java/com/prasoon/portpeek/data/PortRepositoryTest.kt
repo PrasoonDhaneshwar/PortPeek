@@ -90,13 +90,4 @@ class PortRepositoryTest {
         assertEquals(500, currentTime)
         assertEquals(1, finder.searches)
     }
-
-    @Test
-    fun `toggle needs the permission`() {
-        repository.toggle()
-        assertEquals(true, phone.wirelessDebugging)
-        phone.canToggle = true
-        repository.toggle()
-        assertEquals(false, phone.wirelessDebugging)
-    }
 }

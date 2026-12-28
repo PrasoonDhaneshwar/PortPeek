@@ -36,8 +36,4 @@ fun FoundPreview() = Preview(PortState(SetupStep.DONE, true, endpoint))
 
 @PreviewLightDark
 @Composable
-fun FoundCanTogglePreview() = Preview(PortState(SetupStep.DONE, true, endpoint, canToggle = true))
-
-@PreviewLightDark
-@Composable
 fun NotFoundPreview() = Preview(PortState(SetupStep.DONE, true))

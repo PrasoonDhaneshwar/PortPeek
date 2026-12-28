@@ -8,13 +8,8 @@ class FakePhone(
     override var wirelessDebugging: Boolean? = true,
     override var developerOptions: Boolean = true,
     override var wifiIp: String? = "192.168.1.20",
-    override var canToggle: Boolean = false,
 ) : Phone {
     override val changes = MutableSharedFlow<Unit>()
-
-    override fun setWirelessDebugging(on: Boolean) {
-        wirelessDebugging = on
-    }
 }
 
 /** Takes a second to search, or never finishes if [hangs]. */

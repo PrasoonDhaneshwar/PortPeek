@@ -7,8 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.SizeF
-import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.LayoutRes
 import com.prasoon.portpeek.MainActivity
 import com.prasoon.portpeek.PortWidget
 import com.prasoon.portpeek.R
@@ -20,49 +20,42 @@ import com.prasoon.portpeek.ui.OpenSettingsActivity
 object WidgetViews {
     fun draw(context: Context, state: PortState) {
         val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Android picks the closest size that fits. Each needs its own RemoteViews: a shared one only
+            // keeps the last size it was given
             RemoteViews(
                 mapOf(
-                    SizeF(100f, 40f) to build(context, state, compact = true),
-                    SizeF(230f, 40f) to build(context, state, compact = false),
+                    SizeF(100f, 40f) to build(context, state, R.layout.widget_narrow),
+                    SizeF(190f, 40f) to build(context, state),
+                    SizeF(100f, 120f) to build(context, state, R.layout.widget_large),
+                    SizeF(190f, 120f) to build(context, state, R.layout.widget_large),
                 )
             )
         } else {
-            build(context, state, compact = false)
+            build(context, state)
         }
         AppWidgetManager.getInstance(context)
             .updateAppWidget(ComponentName(context, PortWidget::class.java), views)
     }
 
-    private fun build(context: Context, state: PortState, compact: Boolean): RemoteViews {
+    private fun build(
+        context: Context,
+        state: PortState,
+        @LayoutRes layout: Int = R.layout.widget,
+    ): RemoteViews {
         val app = activity(context, Intent(context, MainActivity::class.java))
-        // Until Developer options is on, no button has anything to act on, so they open the guide
+        // Until Developer options is on, there's no Wireless debugging screen, so open the guide
         val locked = state.step == SetupStep.DEVELOPER_OPTIONS
-        return RemoteViews(context.packageName, R.layout.widget).apply {
+        return RemoteViews(context.packageName, layout).apply {
             setTextViewText(R.id.small, state.smallText(context))
             setTextViewText(R.id.big, state.bigText(context))
-            setInt(
-                R.id.power, "setColorFilter",
-                context.getColor(
-                    if (state.wirelessDebugging == true) R.color.widget_accent
-                    else R.color.widget_text_dim
-                )
-            )
-            val extras = if (compact) View.GONE else View.VISIBLE
-            setViewVisibility(R.id.dev, extras)
-            setViewVisibility(R.id.power, extras)
 
+            // Not the whole background: HyperOS then hides the buttons inside it from screen readers
+            val text = if (layout == R.layout.widget) listOf(R.id.info) else listOf(R.id.small, R.id.big)
+            text.forEach { setOnClickPendingIntent(it, app) }
             setOnClickPendingIntent(
-                R.id.info, if (locked) app else open(context, OpenSettingsActivity.WIRELESS)
-            )
-            setOnClickPendingIntent(
-                R.id.dev, if (locked) app else open(context, OpenSettingsActivity.DEVELOPER)
+                R.id.wireless, if (locked) app else open(context, OpenSettingsActivity.WIRELESS)
             )
             setOnClickPendingIntent(R.id.refresh, broadcast(context, PortWidget.ACTION_REFRESH))
-            setOnClickPendingIntent(
-                R.id.power,
-                // Without the permission, the app explains how to grant it
-                if (!locked && state.canToggle) broadcast(context, PortWidget.ACTION_TOGGLE) else app
-            )
         }
     }
 

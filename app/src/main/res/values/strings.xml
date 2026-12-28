@@ -28,14 +28,8 @@
     <string name="open_about">Open About phone</string>
     <string name="open_wifi">Open Wi-Fi settings</string>
     <string name="refresh">Refresh port</string>
-    <string name="toggle">Turn wireless debugging on or off</string>
-    <string name="open_dev">Open Developer options</string>
     <string name="open_wireless">Open Wireless debugging</string>
     <string name="add_widget">Add widget to home screen</string>
     <string name="pin_unsupported">Long-press your home screen and choose Widgets to add it.</string>
-    <string name="toggle_title">On/off button</string>
-    <string name="toggle_ready">Ready. The power button on the widget turns wireless debugging on and off.</string>
-    <string name="toggle_setup">Optional. To let the widget turn wireless debugging on and off, run this once on your PC:</string>
-    <string name="grant_command" translatable="false">adb shell pm grant com.prasoon.portpeek android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="open_failed">Couldn\'t open Settings. Is Developer options turned on?</string>
 </resources>
