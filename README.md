@@ -24,7 +24,7 @@ Make it taller and the port gets bigger:
 
 ## Install
 
-1. Download the APK from the [latest release](https://github.com/PrasoonDhaneshwar/PortPeek/releases/latest)
+1. Download the APK from the [latest release](https://github.com/PrasoonDhaneshwar/WiDebug/releases/latest)
    and install it.
 2. Open WiDebug and follow the steps until it shows a port.
 3. Tap **Add widget to home screen**.
@@ -57,7 +57,7 @@ powershell -ExecutionPolicy Bypass -File scripts\connect.ps1
 To run it with a double-click, make a desktop shortcut to this, with the full path to the script:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "C:\path\to\PortPeek\scripts\connect.ps1" -KeepOpen
+powershell -ExecutionPolicy Bypass -File "C:\path\to\WiDebug\scripts\connect.ps1" -KeepOpen
 ```
 
 It needs a recent `adb`. If it can't find your phone, it asks for the address WiDebug shows.
